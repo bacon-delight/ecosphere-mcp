@@ -177,10 +177,22 @@ jobs:
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
           tar xzf "$archive" mcp-publisher
 
+      # npm can take several minutes to serve a fresh publish, and the registry reads the
+      # package from npm to check mcpName, so wait until npm answers for this exact version.
+      - name: Wait for npm to serve the version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          for attempt in $(seq 1 60); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://registry.npmjs.org/ecosphere-mcp/$VERSION")
+            if [ "$code" = 200 ]; then echo "npm serves $VERSION"; exit 0; fi
+            echo "npm answers $code for $VERSION; checking again in 20s."; sleep 20
+          done
+          echo "::error::npm still does not serve ecosphere-mcp@$VERSION after 20 minutes."; exit 1
+
       - name: Publish to the MCP Registry
         run: |
           ./mcp-publisher login github-oidc
-          # The registry reads the npm package to check mcpName; give a fresh publish a moment.
           for attempt in 1 2 3 4 5; do
             if ./mcp-publisher publish; then exit 0; fi
             echo "Attempt $attempt failed; retrying in 30s."; sleep 30

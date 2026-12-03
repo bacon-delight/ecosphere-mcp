@@ -30,7 +30,24 @@
 			<pre class="body-sm"><code>claude mcp add --transport http ecosphere https://mcp.ecosphere.dev/mcp</code></pre>
 			<p class="body">Local (stdio), for any MCP client:</p>
 			<pre class="body-sm"><code>npx -y ecosphere-mcp</code></pre>
+			<h2 class="display-3">Tools</h2>
+			<ul class="body">
+				<li><code>list_components</code>: every component, by group</li>
+				<li><code>search_components</code>: find the component for a need, such as "side panel" or "data grid"</li>
+				<li><code>get_component</code>: props, events, slots and v-models, for Vue, React or both</li>
+				<li><code>get_types</code>: the shared TypeScript types</li>
+				<li><code>get_tokens</code>: the design tokens for colour, type, spacing, radius, shadow and motion</li>
+				<li><code>get_design_rules</code>: the design guide, which component to use when, and recipes</li>
+				<li><code>get_setup</code>: install and setup for Vue, React or plain HTML</li>
+				<li><code>get_migration_mapping</code>: Ant Design components and icons mapped to Ecosphere</li>
+			</ul>
 			<p class="body">
+				It answers from the references of the
+				<a class="link link--ul" href="https://github.com/bacon-delight/ecosphere-skill">Ecosphere skill</a>, and each skill release
+				rebuilds and republishes it. Listed in the official MCP Registry as <code>io.github.bacon-delight/ecosphere</code>.
+			</p>
+			<p class="body">
+				<a class="link link--ul" href="https://ecosphere.dev/docs/guide/ai-agents">Set up your agent on ecosphere.dev</a> ·
 				<a class="link link--ul" href="https://github.com/bacon-delight/ecosphere-mcp#install">Install guides for every client</a> ·
 				<a class="link link--ul" href="https://ecosphere.dev">ecosphere.dev</a> ·
 				<a class="link link--ul" href="https://github.com/bacon-delight/ecosphere-skill">Ecosphere skill</a>
