@@ -1,0 +1,85 @@
+{
+	"name": "ecosphere-mcp",
+	"version": "1.0.0",
+	"mcpName": "io.github.bacon-delight/ecosphere",
+	"description": "MCP server for the Ecosphere design system: the Vue 3 (vue-ecosphere) and React (react-ecosphere) UI component library. Gives AI coding agents component APIs (props, events, slots, v-model), design tokens, design rules, setup and migration from Ant Design.",
+	"keywords": [
+		"mcp",
+		"mcp-server",
+		"model-context-protocol",
+		"modelcontextprotocol",
+		"design-system",
+		"design-tokens",
+		"ui-components",
+		"component-library",
+		"ui-library",
+		"vue",
+		"vue3",
+		"vue-components",
+		"react",
+		"react-components",
+		"ecosphere",
+		"vue-ecosphere",
+		"react-ecosphere",
+		"ai-agents",
+		"claude",
+		"cursor",
+		"copilot",
+		"llm"
+	],
+	"homepage": "https://ecosphere.dev",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/bacon-delight/ecosphere-mcp.git"
+	},
+	"bugs": {
+		"url": "https://github.com/bacon-delight/ecosphere-mcp/issues"
+	},
+	"author": "Dipanjan De",
+	"license": "MIT",
+	"type": "module",
+	"bin": {
+		"ecosphere-mcp": "dist/cli.js"
+	},
+	"main": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./http": {
+			"types": "./dist/http.d.ts",
+			"default": "./dist/http.js"
+		},
+		"./package.json": "./package.json"
+	},
+	"files": [
+		"dist",
+		"data/index.json",
+		"data/source.json"
+	],
+	"engines": {
+		"node": ">=20.10"
+	},
+	"scripts": {
+		"fetch-data": "node scripts/fetch-data.mjs",
+		"build:data": "node scripts/build-data.mjs",
+		"build": "npm run build:data && tsc -p tsconfig.build.json",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"start": "node dist/cli.js",
+		"start:http": "node dist/cli.js --http",
+		"inspector": "npx -y @modelcontextprotocol/inspector node dist/cli.js",
+		"prepublishOnly": "npm run build"
+	},
+	"dependencies": {
+		"@modelcontextprotocol/sdk": "^1.32.2",
+		"zod": "^3.25.76"
+	},
+	"devDependencies": {
+		"@types/node": "^22.10.0",
+		"typescript": "~5.9.3",
+		"vitest": "^3.2.4"
+	}
+}

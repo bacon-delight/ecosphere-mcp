@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Ecosphere MCP server — design system for AI agents (Vue and React)</title>
+		<meta
+			name="description"
+			content="The Ecosphere MCP server gives AI coding agents the Ecosphere design system: Vue 3 and React component APIs, design tokens, design rules, setup and migration from Ant Design. Streamable HTTP at https://mcp.ecosphere.dev/mcp, or npx -y ecosphere-mcp."
+		/>
+		<link rel="canonical" href="https://mcp.ecosphere.dev/" />
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vue-ecosphere@1/dist/ecosphere.css" />
+		<style>
+			main { max-width: 760px; margin: 0 auto; padding: var(--gap-section) var(--gap-inline); }
+			pre { overflow-x: auto; }
+		</style>
+	</head>
+	<body>
+		<main>
+			<p class="eyebrow">Model Context Protocol</p>
+			<h1 class="display-1">Ecosphere MCP server</h1>
+			<p class="subhead">
+				The Ecosphere design system for AI agents: the real props, events and slots of every Vue and React component, the design tokens, the rules, setup and
+				migration from Ant Design. Read-only, no sign-in, nothing collected.
+			</p>
+			<h2 class="display-3">Connect</h2>
+			<p class="body">Remote (Streamable HTTP, no authentication):</p>
+			<pre class="body-sm"><code>https://mcp.ecosphere.dev/mcp</code></pre>
+			<p class="body">Claude Code:</p>
+			<pre class="body-sm"><code>claude mcp add --transport http ecosphere https://mcp.ecosphere.dev/mcp</code></pre>
+			<p class="body">Local (stdio), for any MCP client:</p>
+			<pre class="body-sm"><code>npx -y ecosphere-mcp</code></pre>
+			<p class="body">
+				<a class="link link--ul" href="https://github.com/bacon-delight/ecosphere-mcp#install">Install guides for every client</a> ·
+				<a class="link link--ul" href="https://ecosphere.dev">ecosphere.dev</a> ·
+				<a class="link link--ul" href="https://github.com/bacon-delight/ecosphere-skill">Ecosphere skill</a>
+			</p>
+		</main>
+	</body>
+</html>

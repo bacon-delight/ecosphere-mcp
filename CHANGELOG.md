@@ -1,0 +1,5 @@
+# Changelog
+
+## 1.0.0
+
+- First release: eight read-only tools (list_components, search_components, get_component, get_tokens, get_design_rules, get_setup, get_migration_mapping, get_types), resources and a prompt, over stdio (`npx -y ecosphere-mcp`) and Streamable HTTP (`https://mcp.ecosphere.dev/mcp`). Data from ecosphere-skill v1.3.8 (vue-ecosphere 1.2.2, react-ecosphere 1.2.2).

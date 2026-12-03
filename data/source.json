@@ -1,0 +1,11 @@
+{
+	"skill": {
+		"repository": "https://github.com/bacon-delight/ecosphere-skill",
+		"release": "v1.3.8",
+		"url": "https://github.com/bacon-delight/ecosphere-skill/releases/tag/v1.3.8"
+	},
+	"assets": [
+		"ecosphere-skill.zip",
+		"ecosphere-migrate-skill.zip"
+	]
+}

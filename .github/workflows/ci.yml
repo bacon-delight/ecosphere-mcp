@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - run: npm ci
+
+      - name: Bundled data is the recorded skill release, untouched
+        if: matrix.node == 24
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(node -p "require('./data/source.json').skill.release")
+          node scripts/fetch-data.mjs --tag "$tag"
+          git diff --exit-code -- data/ || { echo "::error::data/ differs from the ecosphere-skill $tag release. Run npm run fetch-data, don't edit data/source by hand."; exit 1; }
+
+      - run: npm run typecheck
+
+      - run: npm run build
+
+      - run: npm test
+
+      - name: Versions agree (package.json, server.json, mcpName)
+        run: |
+          node -e '
+            const pkg = require("./package.json"), s = require("./server.json");
+            const npm = s.packages.find((p) => p.identifier === pkg.name);
+            const bad = [];
+            if (s.version !== pkg.version) bad.push(`server.json version ${s.version} != package.json ${pkg.version}`);
+            if (!npm || npm.version !== pkg.version) bad.push(`server.json npm package version != ${pkg.version}`);
+            if (pkg.mcpName !== s.name) bad.push(`mcpName ${pkg.mcpName} != server.json name ${s.name}`);
+            if (s.description.length > 100) bad.push("server.json description is over 100 characters");
+            if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
+          '
+
+      - name: server.json matches the registry schema
+        if: matrix.node == 24
+        run: |
+          schema=$(node -p "require('./server.json').\$schema")
+          curl -fsSL "$schema" -o "$RUNNER_TEMP/server.schema.json"
+          npx -y ajv-cli@5 validate --spec=draft7 --strict=false --validate-formats=false -s "$RUNNER_TEMP/server.schema.json" -d server.json
+
+      - name: The package holds what npx needs
+        run: |
+          npm pack --dry-run --json > "$RUNNER_TEMP/pack.json"
+          node -e '
+            const files = require(process.argv[1])[0].files.map((f) => f.path);
+            for (const need of ["dist/cli.js", "dist/http.js", "data/index.json", "package.json", "README.md", "LICENSE"])
+              if (!files.includes(need)) { console.error("missing from the package: " + need); process.exit(1); }
+            console.log(files.length + " files");
+          ' "$RUNNER_TEMP/pack.json"
+
+      - name: Smoke test the packed CLI over stdio
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/try" && cd "$RUNNER_TEMP/try" && npm init -y >/dev/null
+          npm install --no-audit --no-fund "$RUNNER_TEMP"/ecosphere-mcp-*.tgz
+          printf '%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"ci","version":"0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_component","arguments":{"name":"EcoButton"}}}' \
+            | timeout 20 npx --no-install ecosphere-mcp > out.jsonl
+          grep -q '"id":2' out.jsonl && grep -q 'EcoButton' out.jsonl && echo "stdio OK"

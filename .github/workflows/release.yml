@@ -1,0 +1,188 @@
+# Releases ecosphere-mcp: npm (`npx -y ecosphere-mcp`), the official MCP Registry, and, through
+# the push to main, the hosted endpoint on Vercel (https://mcp.ecosphere.dev/mcp).
+#
+# Nothing runs on a schedule. Three ways in:
+#   1. repository_dispatch `ecosphere-skill-released`: the Ecosphere skill's sync workflow sends
+#      it after it releases references for a new vue-ecosphere / react-ecosphere. The sync job
+#      pulls that skill release into data/, and if anything changed, bumps the patch version,
+#      commits, tags, pushes (Vercel redeploys from main) and creates the GitHub Release.
+#   2. "Run workflow" (workflow_dispatch): the same, for a chosen skill version, and with
+#      `release` ticked it releases even when the data did not change (e.g. after a code change).
+#   3. A GitHub Release published by hand for a version already bumped on main.
+# Commit, tag and release happen in the sync job and publishing in the next one, in this same
+# workflow: a push or release made with GITHUB_TOKEN does not start other workflows.
+#
+# Auth is GitHub OIDC only; no npm or registry token is stored.
+#   npm: trusted publisher on npmjs.com → ecosphere-mcp → Settings → Trusted publisher →
+#        GitHub Actions: user bacon-delight · repository ecosphere-mcp · workflow release.yml.
+#        npm needs the package to exist first: publish 1.0.0 by hand once.
+#   MCP Registry: `mcp-publisher login github-oidc` proves this repo belongs to bacon-delight,
+#        which owns the io.github.bacon-delight/* namespace. The registry checks that the npm
+#        package's `mcpName` matches server.json, so npm is published first.
+name: Release
+
+on:
+  repository_dispatch:
+    types: [ecosphere-skill-released]
+  workflow_dispatch:
+    inputs:
+      skill_version:
+        description: "ecosphere-skill release to take the data from (default: latest)"
+        required: false
+      release:
+        description: "Release even if the data did not change"
+        type: boolean
+        default: false
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  MCP_PUBLISHER_VERSION: v1.8.21
+
+jobs:
+  sync:
+    if: github.event_name != 'release'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      released: ${{ steps.commit.outputs.released }}
+      tag: ${{ steps.commit.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - id: fetch
+        name: Pull the skill release into data/
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.skill_version || github.event.client_payload.version || '' }}
+        run: |
+          if [ -n "$REQUESTED" ]; then node scripts/fetch-data.mjs --tag "$REQUESTED"; else node scripts/fetch-data.mjs; fi
+          if [ -n "$(git status --porcelain -- data/)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - id: bump
+        name: Bump the version
+        if: steps.fetch.outputs.changed == 'true' || inputs.release
+        env:
+          SKILL_TAG: ${{ steps.fetch.outputs.tag }}
+          CHANGED: ${{ steps.fetch.outputs.changed }}
+        run: |
+          versions=$(node -p "const l=require('./data/source/ecosphere/references/library.json'); 'vue-ecosphere ' + l.version + (l.react ? ', react-ecosphere ' + l.react.version : '')")
+          if [ "$CHANGED" = "true" ]; then note="Data from ecosphere-skill $SKILL_TAG ($versions)."; else note="Release on ecosphere-skill $SKILL_TAG ($versions)."; fi
+          node scripts/bump-version.mjs patch "$note"
+
+      - name: Build and test
+        if: steps.bump.outputs.version
+        run: |
+          npm run typecheck
+          npm run build
+          npm test
+
+      - id: commit
+        name: Commit, tag, push and create the GitHub Release
+        if: steps.bump.outputs.version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.bump.outputs.version }}
+          SKILL_TAG: ${{ steps.fetch.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore(release): ecosphere-mcp $VERSION (ecosphere-skill $SKILL_TAG)"
+          git tag "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
+          awk -v v="$VERSION" '$0 == "## " v {on=1; next} /^## / && on {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "v$VERSION" --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+          echo "released=true" >> "$GITHUB_OUTPUT"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Nothing to release
+        if: ${{ !steps.bump.outputs.version }}
+        run: echo "::notice::data/ already matches ecosphere-skill ${{ steps.fetch.outputs.tag }}; nothing released."
+
+  publish:
+    needs: sync
+    if: always() && (github.event_name == 'release' || needs.sync.outputs.released == 'true')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing + provenance, and mcp-publisher github-oidc
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event_name == 'release' && github.ref || needs.sync.outputs.tag }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@latest
+
+      - id: version
+        name: Tag, package.json and server.json agree
+        env:
+          TAG: ${{ github.event_name == 'release' && github.ref_name || needs.sync.outputs.tag }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          SERVER=$(node -p "require('./server.json').version")
+          if [ "$TAG" != "v$VERSION" ] || [ "$SERVER" != "$VERSION" ]; then
+            echo "::error::Tag $TAG, package.json $VERSION and server.json $SERVER must agree."; exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if npm view "ecosphere-mcp@$VERSION" version >/dev/null 2>&1; then
+            echo "::notice::ecosphere-mcp@$VERSION is already on npm."
+            echo "on_npm=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Publish to npm
+        if: steps.version.outputs.on_npm != 'true'
+        run: npm publish --access public --provenance
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive="mcp-publisher_linux_amd64.tar.gz"
+          base="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl -fsSL -o "$archive" "$base/$archive"
+          curl -fsSL -o "$archive.sigstore.json" "$base/$archive.sigstore.json"
+          cosign verify-blob --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
+          tar xzf "$archive" mcp-publisher
+
+      - name: Publish to the MCP Registry
+        run: |
+          ./mcp-publisher login github-oidc
+          # The registry reads the npm package to check mcpName; give a fresh publish a moment.
+          for attempt in 1 2 3 4 5; do
+            if ./mcp-publisher publish; then exit 0; fi
+            echo "Attempt $attempt failed; retrying in 30s."; sleep 30
+          done
+          exit 1

@@ -1,0 +1,52 @@
+# Card
+
+Group: Layout · Docs: https://ecosphere.dev/docs/layout/card · Components: `EcoCard`
+
+The resting surface: one border, --el-rest, and no lift on hover.
+
+Live examples (Vue and React) and the plain-HTML markup: https://ecosphere.dev/docs/layout/card
+
+## EcoCard
+
+Card — the resting surface: `--el-rest` and nothing more, and it does not lift on hover. An optional head carries an eyebrow or a card title on the left and controls on the right (`#actions`); the body holds the content. `#footer` sits after the body, edge to edge.
+
+**Vue** · `import { EcoCard } from "vue-ecosphere";`
+
+**Props**
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `eyebrow` | `string` | — | Small caps label at the top of the head. |
+| `title` | `string` | — | Card title (`card-title`). |
+| `as` | `"h2" \| "h3" \| "h4"` | `"h2"` | Heading level of the title. |
+| `tag` | `string` | `"div"` | Element to render. |
+| `flush` | `boolean` | `false` | Drop the body padding (tables, timetables and charts that run to the edge). |
+| `bodyStyle` | `StyleValue` | `—` | Inline style on `card__body`, as the artifact uses for a chart under a stat head (`padding-top: 6px`). |
+
+**Slots**
+
+| Slot | Slot props | Description |
+| --- | --- | --- |
+| `eyebrow` | — |  |
+| `title` | — |  |
+| `head` | — |  |
+| `actions` | — |  |
+| `default` | — |  |
+| `footer` | — |  |
+
+**React** · `import { EcoCard } from "react-ecosphere";`
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `eyebrow` | `ReactNode` | — | Small caps label at the top of the head (text or a node). |
+| `title` | `ReactNode` | — | Card title (`card-title`), text or a node. |
+| `as` | `"h2" \| "h3" \| "h4"` | `"h2"` | Heading level of the title. |
+| `tag` | `ElementType` | `"div"` | Element to render. |
+| `flush` | `boolean` | `false` | Drop the body padding (tables, timetables and charts that run to the edge). |
+| `bodyStyle` | `CSSProperties` | `—` | Inline style on `card__body`, as the artifact uses for a chart under a stat head (`paddingTop: 6`). |
+| `head` | `ReactNode` | — | More content under the eyebrow on the left of the head (a stat value). |
+| `actions` | `ReactNode` | — | Controls on the right of the head: a link, a range picker, icon buttons. |
+| `footer` | `ReactNode` | — | After the body, edge to edge. |
+| `children` | `ReactNode` | — | The body (`card__body`). |
+
+`className`, `style` and other native attributes (`id`, `aria-*`, `data-*`, handlers) pass through to the rendered markup.

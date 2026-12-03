@@ -1,0 +1,29 @@
+{
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "io.github.bacon-delight/ecosphere",
+	"title": "Ecosphere design system",
+	"description": "Vue and React UI components of the Ecosphere design system: props, tokens, rules, setup",
+	"version": "1.0.0",
+	"websiteUrl": "https://ecosphere.dev",
+	"repository": {
+		"url": "https://github.com/bacon-delight/ecosphere-mcp",
+		"source": "github"
+	},
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://mcp.ecosphere.dev/mcp"
+		}
+	],
+	"packages": [
+		{
+			"registryType": "npm",
+			"registryBaseUrl": "https://registry.npmjs.org",
+			"identifier": "ecosphere-mcp",
+			"version": "1.0.0",
+			"transport": {
+				"type": "stdio"
+			}
+		}
+	]
+}
