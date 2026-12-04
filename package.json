@@ -1,6 +1,6 @@
 {
 	"name": "ecosphere-mcp",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"mcpName": "io.github.bacon-delight/ecosphere",
 	"description": "MCP server for the Ecosphere design system: the Vue 3 (vue-ecosphere) and React (react-ecosphere) UI component library. Gives AI coding agents component APIs (props, events, slots, v-model), design tokens, design rules, setup and migration from Ant Design.",
 	"keywords": [

@@ -3,7 +3,7 @@
 	"name": "io.github.bacon-delight/ecosphere",
 	"title": "Ecosphere design system",
 	"description": "Vue and React UI components of the Ecosphere design system: props, tokens, rules, setup",
-	"version": "1.0.1",
+	"version": "1.0.2",
 	"websiteUrl": "https://ecosphere.dev",
 	"repository": {
 		"url": "https://github.com/bacon-delight/ecosphere-mcp",
@@ -20,7 +20,7 @@
 			"registryType": "npm",
 			"registryBaseUrl": "https://registry.npmjs.org",
 			"identifier": "ecosphere-mcp",
-			"version": "1.0.1",
+			"version": "1.0.2",
 			"transport": {
 				"type": "stdio"
 			}
