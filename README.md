@@ -160,7 +160,7 @@ npm run fetch-data   # pull the latest ecosphere-skill release into data/source 
 
 ## Privacy
 
-The server answers from bundled, public documentation. It has no accounts, stores nothing about requests, sets no cookies and calls no other service.
+The server answers from bundled, public documentation. It has no accounts, sets no cookies, calls no other service, and its code stores and logs nothing about requests. The hosted endpoint runs on Vercel, which keeps its own standard request logs. Full policy: [PRIVACY.md](PRIVACY.md).
 
 ## Links
 
