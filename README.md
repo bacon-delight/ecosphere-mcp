@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/ecosphere-mcp)](https://www.npmjs.com/package/ecosphere-mcp)
 [![CI](https://github.com/bacon-delight/ecosphere-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/bacon-delight/ecosphere-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![M8ven Verified](https://m8ven.ai/badge/mcp/bacon-delight-ecosphere-mcp-3af8hm?variant=verified&v=1e11d9aea1c8e09b96c1bf4353908b8f)](https://m8ven.ai/mcp/bacon-delight-ecosphere-mcp-3af8hm?s=readme)
 
 A [Model Context Protocol](https://modelcontextprotocol.io) server for the **[Ecosphere design system](https://ecosphere.dev)**, a UI component library for **Vue 3** ([`vue-ecosphere`](https://www.npmjs.com/package/vue-ecosphere)) and **React 18/19** ([`react-ecosphere`](https://www.npmjs.com/package/react-ecosphere)). It gives Claude, ChatGPT, Cursor, Copilot, Codex, Gemini and any other MCP client the real API of every component (props, events, slots, `v-model`, React props), the design tokens, the design rules and recipes, setup for each framework, and component-by-component migration from Ant Design.
 
