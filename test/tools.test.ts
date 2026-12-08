@@ -175,6 +175,11 @@ describe("get_design_rules", () => {
 		expect(await call("get_design_rules", { topic: "which-component" })).toContain("EcoAppShell");
 		expect(await call("get_design_rules", { topic: "review checklist" })).toMatch(/Review checklist/);
 	});
+	it("answers to the skill's own section names", async () => {
+		expect(await call("get_design_rules", { topic: "principles" })).toMatch(/principles and rules/);
+		expect(await call("get_design_rules", { topic: "before you ship" })).toMatch(/Review checklist/);
+		expect(await call("get_design_rules", { topic: "gaps and defects" })).toMatch(/falls short/);
+	});
 	it("explains an unknown topic", async () => {
 		expect(await call("get_design_rules", { topic: "zzqx" })).toMatch(/No design topic/);
 	});

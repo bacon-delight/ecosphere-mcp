@@ -2,13 +2,14 @@
 // Turns the Ecosphere skill's generated references (data/source/, fetched by fetch-data.mjs)
 // into data/index.json, the one file the server reads. It only splits and indexes the
 // markdown; every word it serves comes from the references as published.
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(root, "data", "source");
 const REF = join(SRC, "ecosphere", "references");
+const GUIDES = join(SRC, "ecosphere", "guides");
 const MIG = join(SRC, "ecosphere-migrate", "references");
 const read = (p) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
@@ -17,6 +18,9 @@ const stripFrontMatter = (md) => md.replace(/^---\n[\s\S]*?\n---\n/, "");
 
 /** Remove HTML comments (the skill's `<!-- library:start -->` markers). */
 const stripComments = (md) => md.replace(/<!--[\s\S]*?-->\n?/g, "");
+
+/** Turn links to the skill's own files into plain text: a path means nothing to an MCP client. */
+const unlinkFiles = (md) => md.replace(/\[([^\]]+)\]\((?![a-z]+:)[^)\s]+\)/gi, "$1");
 
 /**
  * Split markdown into sections at headings of exactly `level` (code fences respected).
@@ -75,12 +79,24 @@ const firstParagraph = (md) => md.split(/\n\s*\n/).find((p) => p.trim() && !p.st
 // ---------------------------------------------------------------------------------------------
 const library = JSON.parse(read(join(REF, "library.json")));
 const source = JSON.parse(read(join(root, "data", "source.json")));
-const skillMd = stripComments(stripFrontMatter(read(join(SRC, "ecosphere", "SKILL.md"))));
+const skillMd = unlinkFiles(stripComments(stripFrontMatter(read(join(SRC, "ecosphere", "SKILL.md")))));
 const skillSections = Object.fromEntries(splitSections(skillMd, 2).map((s) => [s.title, s.body]));
 const need = (obj, key, where) => {
 	if (obj[key] === undefined) throw new Error(`${where}: missing section "${key}"`);
 	return obj[key];
 };
+/** The first of these `##` sections of SKILL.md that exists (its name changed between releases). */
+const skillSection = (...titles) => titles.map((t) => skillSections[t]).find((s) => s !== undefined);
+/**
+ * A hand-written guide (guides/<name>.md) as { intro, sections }, or null in a skill release
+ * that still keeps that material inside SKILL.md.
+ */
+function guide(name) {
+	const file = join(GUIDES, `${name}.md`);
+	if (!existsSync(file)) return null;
+	const [head, ...sections] = splitSections(unlinkFiles(read(file)), 2);
+	return { intro: head.body.replace(/^# .+\n/, "").trim(), sections: Object.fromEntries(sections.map((s) => [s.title, s.body])), list: sections };
+}
 
 // ---------------------------------------------------------------------------------------------
 // Component pages (references/components/*.md)
@@ -260,31 +276,59 @@ for (const s of guideSections) {
 	}
 	void lead;
 }
-const whichTable = parseTable(need(skillSections, "Which component for what", "SKILL.md"));
-const recipes = splitSections(need(skillSections, "Recipes", "SKILL.md"), 3);
+// The rules come from SKILL.md itself. The component table and the recipes are in guides/, or,
+// in older skill releases, in SKILL.md sections.
+const whichGuide = guide("which-component");
+const whichMd = whichGuide ? whichGuide.intro : need(skillSections, "Which component for what", "SKILL.md");
+const whichTable = parseTable(whichMd);
+const recipesGuide = guide("recipes");
+// The guide's "Icons" section is served as the `icons` topic, not as a recipe.
+const recipes = recipesGuide
+	? [{ title: "", body: recipesGuide.intro }, ...recipesGuide.list.filter((s) => s.title !== "Icons")]
+	: splitSections(need(skillSections, "Recipes", "SKILL.md"), 3);
+const rules = skillSection("Principles and rules", "Rules");
+if (rules === undefined) throw new Error('SKILL.md: missing section "Principles and rules" (or "Rules")');
 const design = {
 	intro: guideHead.body.replace(/^# .+\n/, "").trim(),
-	rules: need(skillSections, "Rules", "SKILL.md"),
-	icons: skillSections["Icons"] ?? "",
-	whenLacking: skillSections["When Ecosphere lacks something"] ?? "",
-	reviewChecklist: skillSections["Review checklist"] ?? "",
+	rules,
+	icons: skillSections["Icons"] ?? recipesGuide?.sections["Icons"] ?? "",
+	whenLacking: skillSection("When Ecosphere lacks something", "Gaps and defects") ?? "",
+	reviewChecklist: skillSection("Review checklist", "Before you ship") ?? "",
 	whichComponent: whichTable.rows.map(([needCell, use]) => ({ need: needCell, components: codeNames(use).filter((n) => /^(Eco|use)\w+$/.test(n)), use })),
-	whichComponentMd: skillSections["Which component for what"].split("\n\nEvery name")[0].trim(),
+	whichComponentMd: whichMd.split("\n\nEvery name")[0].trim(),
 	recipesIntro: recipes[0].body,
 	recipes: recipes.slice(1).map((r) => ({ key: slugify(r.title), title: r.title, body: r.body })),
 	sections: designSections,
 };
 
 // ---------------------------------------------------------------------------------------------
-// Setup (SKILL.md "Setup" and "Vue or React")
+// Setup (guides/setup.md, or SKILL.md "Setup" and "Vue or React" in older skill releases)
 // ---------------------------------------------------------------------------------------------
-const setupSections = Object.fromEntries(splitSections(need(skillSections, "Setup", "SKILL.md"), 3).map((s) => [s.title, s.body]));
-const setup = {
-	vue: need(setupSections, "Vue", "SKILL.md Setup"),
-	react: need(setupSections, "React", "SKILL.md Setup"),
-	both: need(setupSections, "Both", "SKILL.md Setup"),
-	vueOrReact: need(skillSections, "Vue or React", "SKILL.md"),
-};
+const setupGuide = guide("setup");
+let setup;
+if (setupGuide) {
+	const s = setupGuide.sections;
+	setup = {
+		vue: need(s, "Vue", "guides/setup.md"),
+		react: need(s, "React", "guides/setup.md"),
+		theming: need(s, "Theming", "guides/setup.md"),
+		plainHtml: need(s, "Plain HTML", "guides/setup.md"),
+		vueOrReact: need(s, "Vue to React", "guides/setup.md"),
+	};
+} else {
+	const s = Object.fromEntries(splitSections(need(skillSections, "Setup", "SKILL.md"), 3).map((x) => [x.title, x.body]));
+	// "Both" held two paragraphs led by a bold label: theming, then plain HTML.
+	const both = need(s, "Both", "SKILL.md Setup");
+	const plainAt = both.search(/\*\*Plain HTML/);
+	const unlabel = (text) => text.trim().replace(/^\*\*[^*]+\*\*\s*/, "").replace(/^./, (c) => c.toUpperCase());
+	setup = {
+		vue: need(s, "Vue", "SKILL.md Setup"),
+		react: need(s, "React", "SKILL.md Setup"),
+		theming: unlabel(plainAt === -1 ? both : both.slice(0, plainAt)),
+		plainHtml: plainAt === -1 ? "" : unlabel(both.slice(plainAt)),
+		vueOrReact: need(skillSections, "Vue or React", "SKILL.md"),
+	};
+}
 
 // ---------------------------------------------------------------------------------------------
 // Migration (ecosphere-migrate references)

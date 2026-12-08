@@ -91,7 +91,7 @@ export interface EcosphereData {
 		recipes: { key: string; title: string; body: string }[];
 		sections: DesignSection[];
 	};
-	setup: { vue: string; react: string; both: string; vueOrReact: string };
+	setup: { vue: string; react: string; theming: string; plainHtml: string; vueOrReact: string };
 	migration: { guide: string; sources: Record<string, MappingFile> };
 	raw: { components: string; tokens: string; designGuide: string; types: string; composables: string };
 }
