@@ -13,7 +13,7 @@ export function instructions(): string {
 	return [
 		`Ecosphere is a UI design system and component library for Vue 3 (${vue.package} ${vue.version}) and React 18.2+/19 (${react?.package ?? "react-ecosphere"} ${react?.version ?? ""}): the same Eco* components, props and markup in both, one stylesheet, design tokens as CSS custom properties. Docs: https://ecosphere.dev.`,
 		"Workflow: (1) search_components or list_components to pick a component; (2) get_component with its name and your framework for the exact props, events, slots and v-model — never guess a prop; (3) get_tokens for colour, spacing, type, radius, shadow and motion (never raw hex/px/fonts); (4) get_design_rules for the rules and recipes; get_setup to install; get_migration_mapping when replacing Ant Design or another UI kit; get_types for the types props refer to.",
-		"Rules in short: Ecosphere is the only component system in the app; tokens instead of raw values; RemixIcon icons; one primary button per region.",
+		"Rules in short: a page is understood in five seconds, and nothing is on it that has not earned its place; every screen is keyboard-operable, meets WCAG 2.2 AA contrast and is responsive from 320px without being asked; Ecosphere is the only component system in the app; tokens instead of raw values; RemixIcon icons; one primary button per region. get_design_rules has the principles and their rules in full.",
 	].join("\n\n");
 }
 
@@ -87,7 +87,7 @@ export function createServer(): McpServer {
 		{
 			title: "Get Ecosphere design rules",
 			description:
-				"Get the Ecosphere design rules and guidance an agent must follow when building UI: component rules (one primary button per region, Ecosphere only, tokens not raw values, RemixIcon), content and copy, colour, type, layout, states and focus, accessibility, class vocabulary for plain HTML, \"which component for what\", recipes (forms, data table, dialogs, toasts, empty/loading/error states, charts) and the review checklist. No topic returns the core rules and the topic list.",
+				"Get the Ecosphere design principles and rules an agent must follow when designing or building UI: clarity (a page understood in five seconds), nothing on screen that has not earned its place, colour with meaning, one primary button per region, keyboard and contrast mandates (WCAG 2.2 AA), responsive layout, Ecosphere only, tokens not raw values, RemixIcon. Also content and copy, colour, type, layout, states and focus, class vocabulary for plain HTML, \"which component for what\", recipes (forms, data table, dialogs, toasts, empty/loading/error states, charts) and the review checklist. No topic returns the core rules and the topic list.",
 			inputSchema: { topic: z.string().optional().describe('e.g. "rules", "which-component", "recipes", "recipe:forms", "colour", "content-fundamentals", "review-checklist", "all".') },
 			annotations: { title: "Get Ecosphere design rules", ...READ_ONLY },
 		},
@@ -172,7 +172,7 @@ export function createServer(): McpServer {
 					role: "user",
 					content: {
 						type: "text",
-						text: `Build this with the Ecosphere design system in ${fw === "react" ? "React (react-ecosphere)" : "Vue 3 (vue-ecosphere)"}: ${task}\n\nFirst call search_components for each part of the UI, then get_component (framework "${fw === "react" ? "react" : "vue"}") for every component you use and only write props it lists. Use get_tokens for any colour, spacing or type value and follow get_design_rules. Use Ecosphere components only — no other UI kit and no hand-rolled generic components.`,
+						text: `Build this with the Ecosphere design system in ${fw === "react" ? "React (react-ecosphere)" : "Vue 3 (vue-ecosphere)"}: ${task}\n\nFirst call search_components for each part of the UI, then get_component (framework "${fw === "react" ? "react" : "vue"}") for every component you use and only write props it lists. Use get_tokens for any colour, spacing or type value and follow get_design_rules. Use Ecosphere components only — no other UI kit and no hand-rolled generic components. Make it keyboard-operable and responsive from 320px without being asked.`,
 					},
 				},
 			],

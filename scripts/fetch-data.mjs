@@ -16,8 +16,10 @@ import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = "bacon-delight/ecosphere-skill";
+// `keep` must be in the archive; `optional` is copied when it is there. guides/ holds the skill's
+// hand-written setup, recipes and component table; older releases had them inside SKILL.md.
 const ASSETS = [
-	{ zip: "ecosphere-skill.zip", dir: "ecosphere", keep: ["SKILL.md", "references"] },
+	{ zip: "ecosphere-skill.zip", dir: "ecosphere", keep: ["SKILL.md", "references"], optional: ["guides"] },
 	{ zip: "ecosphere-migrate-skill.zip", dir: "ecosphere-migrate", keep: ["SKILL.md", "references"] },
 ];
 
@@ -73,9 +75,12 @@ try {
 				throw new Error(`Unexpected path in ${asset.zip}: ${rel}`);
 			}
 		}
-		for (const part of asset.keep) {
+		for (const part of [...asset.keep, ...(asset.optional ?? [])]) {
 			const from = join(out, asset.dir, part);
-			if (!existsSync(from)) throw new Error(`${asset.zip} has no ${asset.dir}/${part}`);
+			if (!existsSync(from)) {
+				if (asset.keep.includes(part)) throw new Error(`${asset.zip} has no ${asset.dir}/${part}`);
+				continue;
+			}
 			cpSync(from, join(staged, asset.dir, part), { recursive: true });
 		}
 	}

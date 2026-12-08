@@ -269,12 +269,12 @@ export function getTokens(category?: string, query?: string): string {
 export function getDesignRules(topic?: string): string {
 	const d = getData().design;
 	const special: Record<string, () => string> = {
-		rules: () => `# Ecosphere rules\n\n${d.rules}`,
+		rules: () => `# Ecosphere principles and rules\n\n${d.rules}`,
 		"which-component": () => `# Which component for what\n\n${d.whichComponentMd}`,
 		recipes: () => [`# Recipes`, "", d.recipesIntro, "", ...d.recipes.map((r) => `## ${r.title}\n\n${r.body}`)].join("\n"),
 		icons: () => `# Icons\n\n${d.icons}`,
 		"review-checklist": () => `# Review checklist\n\n${d.reviewChecklist}`,
-		"when-ecosphere-lacks-something": () => `# When Ecosphere lacks something\n\n${d.whenLacking}`,
+		"when-ecosphere-lacks-something": () => `# When Ecosphere falls short\n\n${d.whenLacking}`,
 		all: () => getData().raw.designGuide,
 	};
 	const topics = [...Object.keys(special), ...d.recipes.map((r) => `recipe:${r.key}`), ...d.sections.map((s) => s.key)];
@@ -296,7 +296,10 @@ export function getDesignRules(topic?: string): string {
 			`More topics (call \`get_design_rules\` with one): ${topics.map((t) => `\`${t}\``).join(", ")}.`,
 		].join("\n");
 	}
-	const k = slug(topic.replace(/^recipe:/i, ""));
+	// The skill's own names for the same sections.
+	const alias: Record<string, string> = { principles: "rules", "principles-and-rules": "rules", "before-you-ship": "review-checklist", "gaps-and-defects": "when-ecosphere-lacks-something" };
+	const asked = slug(topic.replace(/^recipe:/i, ""));
+	const k = alias[asked] ?? asked;
 	if (special[k]) return special[k]!();
 	const recipe = d.recipes.find((r) => r.key === k || r.key.startsWith(k));
 	if (recipe && (topic.toLowerCase().startsWith("recipe") || !d.sections.some((s) => s.key === k))) return `# Recipe: ${recipe.title}\n\n${recipe.body}`;
@@ -313,9 +316,6 @@ export function getDesignRules(topic?: string): string {
 export function getSetup(framework: "vue" | "react" | "html" = "vue"): string {
 	const d = getData();
 	const s = d.setup;
-	const plainAt = s.both.search(/\*\*Plain HTML/);
-	const theming = plainAt === -1 ? s.both : s.both.slice(0, plainAt).trim();
-	const plain = plainAt === -1 ? "" : s.both.slice(plainAt).trim();
 	const docs = (p: string) => d.pages[p]?.docsUrl;
 	if (framework === "html") {
 		const conventions = d.design.sections.find((x) => x.key === "plain-html-conventions");
@@ -323,14 +323,18 @@ export function getSetup(framework: "vue" | "react" | "html" = "vue"): string {
 		return [
 			"# Ecosphere in plain HTML (no framework)",
 			"",
-			plain,
+			s.plainHtml,
 			conventions ? `\n## ${conventions.title}\n\n${conventions.body}` : "",
 			snippet ? `\n## ${snippet.title}\n\n${snippet.body}` : "",
 			"",
-			`Each component's docs page shows its markup; \`get_component\` gives the URL. ${theming}`,
+			"Each component's docs page shows its markup; `get_component` gives the URL.",
+			"",
+			"## Theming",
+			"",
+			s.theming,
 		].join("\n");
 	}
-	const out = [`# Set up ${framework === "vue" ? d.meta.vue.package : (d.meta.react?.package ?? "react-ecosphere")}`, "", versionLine(framework), "", framework === "vue" ? s.vue : s.react, "", "## Theming", "", theming];
+	const out = [`# Set up ${framework === "vue" ? d.meta.vue.package : (d.meta.react?.package ?? "react-ecosphere")}`, "", versionLine(framework), "", framework === "vue" ? s.vue : s.react, "", "## Theming", "", s.theming];
 	if (framework === "react") out.push("", "## Reading the Vue-first docs in React", "", s.vueOrReact);
 	out.push("", `Getting started: ${docs("getting-started") ?? "https://ecosphere.dev"}${framework === "react" && docs("react") ? ` · React guide: ${docs("react")}` : ""}`);
 	out.push("", "Ecosphere is the only component system in an app that uses it: don't add another UI kit. Call `get_design_rules` for the rules.");
