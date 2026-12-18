@@ -1,6 +1,6 @@
 # Component index
 
-Every public export of vue-ecosphere 1.5.0, by group. Each line links to the reference file with its full API (props, events, slots, v-model) and the link to its docs page, which has live examples and the plain-HTML markup. Register all components with `app.use(Ecosphere)` or import each by name.
+Every public export of vue-ecosphere 1.5.1, by group. Each line links to the reference file with its full API (props, events, slots, v-model) and the link to its docs page, which has live examples and the plain-HTML markup. Register all components with `app.use(Ecosphere)` or import each by name.
 
 react-ecosphere 1.5.0 has every component below under the same name (`import { EcoButton } from "react-ecosphere";`). Each reference file adds its React props after the Vue API, and React samples next to the Vue ones.
 
@@ -136,7 +136,6 @@ react-ecosphere 1.5.0 has every component below under the same name (`import { E
 
 ## Guides and foundations
 
-- Build with AI agents — The Ecosphere skill teaches coding agents the system: which component fits each need, the real props of the release you run, the tokens and the rules, in Vue or in React. → [components/ai-agents.md](components/ai-agents.md)
 - Getting started — Ecosphere is blue on cool slate: one accent family, quiet surfaces, and figures that never shift. → [components/getting-started.md](components/getting-started.md)
 - Migrating from 0.x — Version 1.0 is a clean break. → [components/migration.md](components/migration.md)
 - Using React — react-ecosphere is the same design system for React 18.2 and 19: the same 97 components, the same props and the same markup, styled by the same stylesheet. → [components/react.md](components/react.md)
