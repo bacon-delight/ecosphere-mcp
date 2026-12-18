@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5
+
+- Data from ecosphere-skill v1.7.2 (vue-ecosphere 1.5.1, react-ecosphere 1.5.1).
+
 ## 1.0.4
 
 - Data from ecosphere-skill v1.7.1 (vue-ecosphere 1.5.1, react-ecosphere 1.5.0).
